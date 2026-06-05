@@ -1,0 +1,28 @@
+{
+  "name": "@reel-dub/api",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lint": "eslint src --max-warnings=0",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@aws-sdk/client-batch": "^3.826.0",
+    "@aws-sdk/client-dynamodb": "^3.826.0",
+    "@aws-sdk/client-s3": "^3.826.0",
+    "@aws-sdk/lib-dynamodb": "^3.826.0",
+    "@aws-sdk/s3-request-presigner": "^3.826.0",
+    "@reel-dub/contracts": "workspace:*",
+    "@smithy/node-http-handler": "^4.0.4",
+    "ulid": "^2.3.0",
+    "zod": "^3.25.42"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "^8.10.149",
+    "typescript": "^5.8.3",
+    "vitest": "^3.2.1"
+  }
+}
