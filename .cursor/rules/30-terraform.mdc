@@ -1,0 +1,19 @@
+---
+description: Terraform and AWS infrastructure rules
+globs:
+  - "infrastructure/**/*.tf"
+  - "infrastructure/**/*.tfvars"
+  - "infrastructure/**/*.hcl"
+alwaysApply: false
+---
+
+- Use Terraform only; do not introduce CDK or CloudFormation.
+- MVP must not create a NAT Gateway or paid interface endpoints without an approved ADR.
+- S3 buckets are private with public-access blocks; CloudFront uses Origin Access Control.
+- Batch worker subnets may be public with assigned public IP; worker security groups have no inbound rules.
+- Separate least-privilege roles for Lambda, Batch execution, and Batch job runtime.
+- Never put secrets in Terraform variables, outputs, examples, or state-managed resources.
+- Use On-Demand DynamoDB, finite CloudWatch retention, S3 lifecycle rules, and ECR lifecycle rules.
+- Add validation for important variables and stable tags.
+- Do not run `terraform apply`; run `fmt`, `validate`, and a plan only when credentials/backend allow it.
+- Explain any resource with recurring hourly cost before adding it.

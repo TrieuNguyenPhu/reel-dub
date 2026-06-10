@@ -1,0 +1,15 @@
+---
+description: FFmpeg, subtitles, and audio synchronization rules
+globs:
+  - "workers/video-processor/**"
+alwaysApply: false
+---
+
+- Preserve original media until validation succeeds.
+- Use deterministic working paths scoped to a job, but randomized local filenames where collision or injection risk exists.
+- Validate duration, dimensions, codecs, stream presence, and generated artifact size.
+- Keep source timestamps immutable; translated text references stable segment IDs.
+- Fit synthesized audio to segment windows using bounded speed adjustment and silence placement; never silently overlap segments.
+- Generate ASS subtitles with explicit safe-area, line wrapping, font fallback, and escaped user text.
+- Default output is H.264/AAC MP4 and 720p unless the job contract says otherwise.
+- Include the exact FFmpeg command arguments in debug metadata only after redacting local/user-sensitive paths.

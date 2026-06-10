@@ -1,0 +1,16 @@
+---
+description: API and Lambda boundaries
+globs:
+  - "apps/api/**"
+alwaysApply: false
+---
+
+- Authenticate from verified API Gateway/Cognito claims; never trust a user ID from request bodies.
+- A user may read or mutate only resources owned by that Cognito subject.
+- Upload/download must use short-lived S3 presigned URLs; video bytes never pass through Lambda or API Gateway.
+- Use DynamoDB conditional writes for state transitions, quota, and idempotency.
+- Avoid DynamoDB Scan on request paths.
+- Repeated requests must not consume quota or submit the same processing job twice.
+- Verify the uploaded S3 object before submitting AWS Batch.
+- Bound pagination, input length, file size, and list limits.
+- Store ISO-8601 UTC timestamps; DynamoDB TTL uses Unix epoch seconds.

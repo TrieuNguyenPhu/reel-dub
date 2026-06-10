@@ -1,0 +1,9 @@
+# Keep searchable when needed but exclude from semantic indexing
+pnpm-lock.yaml
+uv.lock
+package-lock.json
+yarn.lock
+**/*.min.js
+**/*.map
+docs/generated/
+infrastructure/**/.terraform/
