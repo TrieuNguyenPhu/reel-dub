@@ -1,0 +1,16 @@
+---
+description: Minimal project-wide rules for the AI video localization SaaS
+alwaysApply: true
+---
+
+# Working contract
+
+- Inspect relevant files before editing. Never assume a file, API, dependency, or resource exists.
+- Make the smallest coherent change that completes the requested task.
+- Do not add unrelated features, abstractions, dependencies, or infrastructure.
+- Preserve existing conventions unless they are demonstrably broken.
+- Never expose secrets, JWTs, presigned URLs, raw user media, or full transcripts in logs.
+- Run only checks relevant to changed files first; run the broader suite before finalizing.
+- Do not claim a command passed unless you actually ran it and observed success.
+- End with: changed files, commands run, results, and unresolved risks.
+- When requirements conflict, prioritize: correctness, security, cost control, simplicity, then convenience.

@@ -1,0 +1,30 @@
+---
+description: Stable architecture and domain boundaries
+alwaysApply: false
+---
+
+# Product
+
+A low-traffic SaaS that localizes user-authorized videos:
+upload -> validate -> transcribe -> translate -> Vietnamese TTS -> subtitles -> FFmpeg render -> download.
+
+# MVP stack
+
+- Web: Next.js App Router, TypeScript, Tailwind CSS.
+- API: API Gateway HTTP API and Lambda, TypeScript.
+- Auth: Amazon Cognito.
+- Data: DynamoDB On-Demand.
+- Files: private S3 with presigned upload/download URLs.
+- Processing: AWS Batch on Fargate/Fargate Spot.
+- Worker: Python 3.12, FFmpeg, FFprobe.
+- ASR: Amazon Transcribe initially.
+- Translation: Amazon Translate; Bedrock only for optional rewriting.
+- Vietnamese TTS: replaceable external provider interface.
+- IaC: Terraform.
+- Monorepo: pnpm for TypeScript and uv for Python.
+
+# Non-goals unless explicitly requested
+
+No EKS, NAT Gateway, RDS, ALB, EFS, OpenSearch, MediaConvert, microservices, GPU, lip-sync, voice cloning, Douyin downloading, or watermark removal.
+
+Read `docs/architecture.md`, `docs/job-lifecycle.md`, and relevant package README files when they exist. Do not duplicate those documents into prompts or code comments.
