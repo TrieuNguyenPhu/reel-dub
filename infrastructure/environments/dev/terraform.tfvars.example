@@ -1,0 +1,20 @@
+# Example tfvars for the ReelDub dev environment.
+# Copy to terraform.tfvars locally. Do not commit secrets.
+#
+# aws_region  = "us-east-1"
+# project_name = "reel-dub"
+# environment  = "dev"
+#
+# budget_notification_email = "ops@example.com"
+# cognito_callback_urls     = ["http://localhost:3000/", "https://d111111abcdef8.cloudfront.net/"]
+# cognito_logout_urls       = ["http://localhost:3000/"]
+
+aws_region  = "us-east-1"
+project_name = "reel-dub"
+environment  = "dev"
+
+log_retention_days              = 14
+dynamodb_point_in_time_recovery = false
+ecr_retain_image_count          = 10
+budget_limit_usd                = 50
+# budget_notification_email     = ""
