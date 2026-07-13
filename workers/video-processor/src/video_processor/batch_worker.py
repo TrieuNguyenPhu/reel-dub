@@ -397,13 +397,35 @@ def main(argv: list[str] | None = None) -> int:
 
     import boto3  # type: ignore[import-untyped]
 
-    from video_processor.aws_config import DynamoDbJobRepositoryConfig, S3ArtifactStoreConfig
+    from video_processor.amazon_transcribe import AmazonTranscribeProvider
+    from video_processor.amazon_translate import AmazonTranslateProvider
+    from video_processor.aws_config import (
+        DynamoDbJobRepositoryConfig,
+        S3ArtifactStoreConfig,
+        TranscribeAdapterConfig,
+        TranslateAdapterConfig,
+        VietnameseTtsConfig,
+    )
     from video_processor.dynamodb_job_repository import DynamoDbJobRepository
     from video_processor.s3_artifact_store import S3ArtifactStore
+    from video_processor.secrets import AwsSecretsManagerLoader
+    from video_processor.vietnamese_tts import VietnameseTtsProvider
 
     region = boto3.session.Session().region_name or "us-east-1"
     dynamo = boto3.client("dynamodb", region_name=region)
     s3 = boto3.client("s3", region_name=region)
+    secrets_client = boto3.client("secretsmanager", region_name=region)
+
+    transcribe_config = TranscribeAdapterConfig.from_env()
+    translate_config = TranslateAdapterConfig.from_env()
+    tts_base = VietnameseTtsConfig.from_env()
+    tts_config = tts_base.model_copy(
+        update={
+            "voice": env.voice_id,
+            "allowed_hosts": env.tts_allowed_hosts or tts_base.allowed_hosts,
+        }
+    )
+
     deps = BatchWorkerDeps(
         env=env,
         jobs=DynamoDbJobRepository(
@@ -413,6 +435,21 @@ def main(argv: list[str] | None = None) -> int:
         artifacts=S3ArtifactStore(
             s3_client=s3,
             config=S3ArtifactStoreConfig(bucket=env.input_bucket, region=region),
+        ),
+        asr=AmazonTranscribeProvider(
+            transcribe_client=boto3.client("transcribe", region_name=transcribe_config.region),
+            s3_client=s3,
+            config=transcribe_config,
+            user_id=env.user_id,
+            job_id=env.job_id,
+        ),
+        translator=AmazonTranslateProvider(
+            translate_client=boto3.client("translate", region_name=translate_config.region),
+            config=translate_config,
+        ),
+        tts=VietnameseTtsProvider(
+            config=tts_config,
+            secret_loader=AwsSecretsManagerLoader(secrets_client),
         ),
     )
     return run_batch_job(deps)

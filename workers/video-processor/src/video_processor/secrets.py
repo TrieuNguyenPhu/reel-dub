@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Protocol
+from typing import Any, Protocol
 
 
 class SecretLoader(Protocol):
@@ -24,3 +24,21 @@ class StaticSecretLoader:
         except KeyError as exc:
             # Never include secret values — only the name.
             raise KeyError(f"secret not found: {name}") from exc
+
+
+class AwsSecretsManagerLoader:
+    """Load SecretString values from AWS Secrets Manager via an injected client."""
+
+    def __init__(self, client: Any) -> None:
+        self._client = client
+
+    def get_secret(self, name: str) -> str:
+        try:
+            response = self._client.get_secret_value(SecretId=name)
+        except Exception as exc:  # noqa: BLE001 — never leak provider details
+            raise KeyError(f"secret not found: {name}") from exc
+
+        secret = response.get("SecretString")
+        if isinstance(secret, str) and secret:
+            return secret
+        raise KeyError(f"secret not found: {name}")
