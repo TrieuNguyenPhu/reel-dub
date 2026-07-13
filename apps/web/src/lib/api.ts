@@ -3,6 +3,7 @@ import type {
   CompleteUploadResponse,
   CreateJobRequest,
   CreateJobResponse,
+  DeleteJobResponse,
   DownloadJobResponse,
   GetJobResponse,
   ListJobsResponse,
@@ -90,6 +91,12 @@ export const api = {
   retryJob(jobId: string): Promise<RetryJobResponse> {
     return apiFetch<RetryJobResponse>(`/jobs/${encodeURIComponent(jobId)}/retry`, {
       method: "POST",
+    });
+  },
+
+  deleteJob(jobId: string): Promise<DeleteJobResponse> {
+    return apiFetch<DeleteJobResponse>(`/jobs/${encodeURIComponent(jobId)}`, {
+      method: "DELETE",
     });
   },
 

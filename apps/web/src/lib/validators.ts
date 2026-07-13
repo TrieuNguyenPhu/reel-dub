@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { LanguageCode, SubtitleStyle, VoiceId } from "@reel-dub/contracts";
-import { ALLOWED_VIDEO_TYPES } from "./constants";
+import { resolveVideoContentType } from "./constants";
 import { maxUploadBytes } from "./env";
 import { formatBytes } from "./format";
 
@@ -65,7 +65,7 @@ export function validateVideoFile(file: File | null | undefined): string | null 
     return "Select a video file to upload";
   }
 
-  if (!ALLOWED_VIDEO_TYPES.includes(file.type as (typeof ALLOWED_VIDEO_TYPES)[number])) {
+  if (!resolveVideoContentType(file)) {
     return "File must be MP4, MOV, or WebM";
   }
 

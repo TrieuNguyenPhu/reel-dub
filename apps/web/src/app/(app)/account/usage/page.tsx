@@ -5,8 +5,11 @@ import { Alert } from "@/components/ui/Alert";
 import { Card } from "@/components/ui/Card";
 import { Spinner } from "@/components/ui/Spinner";
 import { api } from "@/lib/api";
-import { formatBytes } from "@/lib/format";
 import { getErrorMessage } from "@/lib/errors";
+
+function formatJobCount(count: number): string {
+  return `${count} ${count === 1 ? "job" : "jobs"}`;
+}
 
 export default function UsagePage() {
   const usageQuery = useQuery({
@@ -18,7 +21,7 @@ export default function UsagePage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-semibold text-slate-100">Account usage</h1>
-        <p className="text-sm text-slate-400">Track your localization quota for the current period.</p>
+        <p className="text-sm text-slate-400">Track your monthly localization job quota for the current period.</p>
       </div>
 
       <Card>
@@ -34,15 +37,15 @@ export default function UsagePage() {
             </div>
             <div>
               <dt className="text-sm text-slate-500">Used</dt>
-              <dd className="text-lg text-slate-100">{formatBytes(usageQuery.data.used)}</dd>
+              <dd className="text-lg text-slate-100">{formatJobCount(usageQuery.data.used)}</dd>
             </div>
             <div>
               <dt className="text-sm text-slate-500">Limit</dt>
-              <dd className="text-lg text-slate-100">{formatBytes(usageQuery.data.limit)}</dd>
+              <dd className="text-lg text-slate-100">{formatJobCount(usageQuery.data.limit)}</dd>
             </div>
             <div>
               <dt className="text-sm text-slate-500">Remaining</dt>
-              <dd className="text-lg text-slate-100">{formatBytes(usageQuery.data.remaining)}</dd>
+              <dd className="text-lg text-slate-100">{formatJobCount(usageQuery.data.remaining)}</dd>
             </div>
           </dl>
         ) : null}

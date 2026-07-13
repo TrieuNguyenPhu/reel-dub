@@ -17,6 +17,7 @@ import {
   SUBTITLE_STYLE_OPTIONS,
   VOICE_OPTIONS,
   jobDetailsUrl,
+  resolveVideoContentType,
 } from "@/lib/constants";
 import { SessionExpiredError, UploadCancelledError, getErrorMessage } from "@/lib/errors";
 import { uploadToPresignedUrl, type UploadHandle } from "@/lib/upload";
@@ -24,9 +25,21 @@ import { createJobSchema, validateVideoFile, type CreateJobFormValues } from "@/
 
 type UploadPhase = "idle" | "creating" | "uploading" | "completing";
 
+async function bestEffortDeleteJob(jobId: string | null): Promise<void> {
+  if (!jobId) {
+    return;
+  }
+  try {
+    await api.deleteJob(jobId);
+  } catch {
+    // Best-effort cleanup so cancelled/failed uploads do not keep reserved quota forever.
+  }
+}
+
 export function CreateJobWorkflow() {
   const router = useRouter();
   const uploadHandleRef = useRef<UploadHandle | null>(null);
+  const createdJobIdRef = useRef<string | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
   const [phase, setPhase] = useState<UploadPhase>("idle");
@@ -56,6 +69,9 @@ export function CreateJobWorkflow() {
   const cancelUpload = () => {
     uploadHandleRef.current?.abort();
     uploadHandleRef.current = null;
+    const jobId = createdJobIdRef.current;
+    createdJobIdRef.current = null;
+    void bestEffortDeleteJob(jobId);
     setPhase("idle");
     setUploadPercent(0);
   };
@@ -76,17 +92,26 @@ export function CreateJobWorkflow() {
             return;
           }
 
+          const contentType = resolveVideoContentType(file);
+          if (!contentType) {
+            setFileError("File must be MP4, MOV, or WebM");
+            return;
+          }
+
+          createdJobIdRef.current = null;
+
           try {
             setPhase("creating");
             const created = await api.createJob({
               fileName: file.name,
-              contentType: file.type,
+              contentType,
               contentLength: file.size,
               sourceLanguage: values.sourceLanguage,
               targetLanguage: values.targetLanguage,
               voice: values.voice,
               subtitleStyle: values.subtitleStyle,
             });
+            createdJobIdRef.current = created.jobId;
 
             setPhase("uploading");
             setUploadPercent(0);
@@ -102,6 +127,9 @@ export function CreateJobWorkflow() {
               await handle.promise;
             } catch (error) {
               if (error instanceof UploadCancelledError) {
+                const jobId = createdJobIdRef.current;
+                createdJobIdRef.current = null;
+                await bestEffortDeleteJob(jobId);
                 setSubmitError(error.message);
                 setPhase("idle");
                 return;
@@ -113,8 +141,13 @@ export function CreateJobWorkflow() {
 
             setPhase("completing");
             await api.completeUpload(created.jobId);
+            createdJobIdRef.current = null;
             router.push(jobDetailsUrl(created.jobId));
           } catch (error) {
+            const jobId = createdJobIdRef.current;
+            createdJobIdRef.current = null;
+            await bestEffortDeleteJob(jobId);
+
             if (error instanceof SessionExpiredError) {
               handleSessionExpired();
               return;

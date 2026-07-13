@@ -28,6 +28,28 @@ export const ALLOWED_VIDEO_TYPES = ["video/mp4", "video/quicktime", "video/webm"
 
 export type AllowedVideoType = (typeof ALLOWED_VIDEO_TYPES)[number];
 
+const EXTENSION_CONTENT_TYPES: ReadonlyArray<{ extension: string; contentType: AllowedVideoType }> = [
+  { extension: ".mp4", contentType: "video/mp4" },
+  { extension: ".mov", contentType: "video/quicktime" },
+  { extension: ".webm", contentType: "video/webm" },
+];
+
+/** Resolve a browser MIME type, falling back to file extension when `type` is empty. */
+export function resolveVideoContentType(file: File): AllowedVideoType | null {
+  if (ALLOWED_VIDEO_TYPES.includes(file.type as AllowedVideoType)) {
+    return file.type as AllowedVideoType;
+  }
+
+  const lowerName = file.name.toLowerCase();
+  for (const entry of EXTENSION_CONTENT_TYPES) {
+    if (lowerName.endsWith(entry.extension)) {
+      return entry.contentType;
+    }
+  }
+
+  return null;
+}
+
 export const POLL_INTERVAL_MS = 3000;
 
 export const ROUTES = {

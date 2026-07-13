@@ -18,7 +18,17 @@ const sessionStorageAdapter: ICognitoStorage = {
     sessionStorage.removeItem(key);
   },
   clear(): void {
-    sessionStorage.clear();
+    const prefix = "CognitoIdentityServiceProvider.";
+    const keys: string[] = [];
+    for (let i = 0; i < sessionStorage.length; i += 1) {
+      const key = sessionStorage.key(i);
+      if (key?.startsWith(prefix)) {
+        keys.push(key);
+      }
+    }
+    for (const key of keys) {
+      sessionStorage.removeItem(key);
+    }
   },
 };
 

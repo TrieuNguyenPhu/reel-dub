@@ -49,6 +49,10 @@ export function uploadToPresignedUrl(
 
     xhr.open("PUT", uploadUrl);
     for (const [key, value] of Object.entries(uploadHeaders)) {
+      // Browsers forbid setting Content-Length on XHR; length comes from the body.
+      if (key.toLowerCase() === "content-length") {
+        continue;
+      }
       xhr.setRequestHeader(key, value);
     }
     xhr.send(file);

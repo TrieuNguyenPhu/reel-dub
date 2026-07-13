@@ -94,4 +94,9 @@ describe("validateVideoFile", () => {
     const file = new File(["data"], "clip.mp4", { type: "video/mp4" });
     expect(validateVideoFile(file)).toBeNull();
   });
+
+  it("accepts mp4 files with an empty MIME type via extension fallback", () => {
+    const file = new File(["data"], "clip.mp4", { type: "" });
+    expect(validateVideoFile(file)).toBeNull();
+  });
 });

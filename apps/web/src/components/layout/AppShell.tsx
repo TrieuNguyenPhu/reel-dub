@@ -44,7 +44,7 @@ export function RequireAuth({ children }: { children: ReactNode }) {
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { email } = useAuth();
+  const { email, refresh } = useAuth();
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100">
@@ -76,8 +76,11 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Button
               variant="ghost"
               onClick={() => {
-                signOut();
-                router.replace(ROUTES.signIn);
+                void (async () => {
+                  signOut();
+                  await refresh();
+                  router.replace(ROUTES.signIn);
+                })();
               }}
             >
               Sign out
