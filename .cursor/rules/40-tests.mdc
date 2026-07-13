@@ -1,0 +1,17 @@
+---
+description: Testing rules
+globs:
+  - "**/*.test.ts"
+  - "**/*.test.tsx"
+  - "**/*.spec.ts"
+  - "**/tests/**/*.py"
+  - "**/test_*.py"
+alwaysApply: false
+---
+
+- Test observable behavior and failure paths, not implementation trivia.
+- Keep tests deterministic and offline by default.
+- Mock at AWS/provider boundaries, not every internal function.
+- Include ownership, idempotency, conditional-write, retry, timeout, and invalid-input cases where relevant.
+- Media integration tests should generate tiny synthetic fixtures with FFmpeg rather than commit large binaries.
+- Never weaken assertions merely to make a failing test pass.

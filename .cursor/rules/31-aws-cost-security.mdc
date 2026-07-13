@@ -1,0 +1,18 @@
+---
+description: AWS cost and security review for infrastructure and cloud integrations
+globs:
+  - "infrastructure/**"
+  - "apps/api/**"
+  - "workers/video-processor/src/providers/**"
+alwaysApply: false
+---
+
+For every AWS-facing change, check:
+
+1. Fixed hourly costs: NAT Gateway, interface endpoints, load balancers, provisioned databases, always-on compute.
+2. Usage multipliers: retries, duplicate submissions, downloads, log volume, retained video versions, model/token usage.
+3. Data exposure: bucket policy, IAM wildcards, presigned expiry, cross-user prefixes, logs, error responses.
+4. Abuse controls: duration/file limits, quota atomics, concurrency, retry caps, artifact expiration.
+5. Failure recovery: idempotency, conditional state changes, Batch timeout/retry, interrupted Spot tasks.
+
+Prefer pay-per-use resources and explicit bounded limits. Flag cost-impacting assumptions rather than hiding them.

@@ -1,0 +1,15 @@
+---
+description: Next.js frontend rules
+globs:
+  - "apps/web/**"
+alwaysApply: false
+---
+
+- Use App Router conventions already present in the repository.
+- Video files upload directly from the browser to S3 using the API-provided presigned URL.
+- Do not place access or refresh tokens in localStorage.
+- Validate forms with React Hook Form and Zod.
+- Handle cancellation, expired sessions, upload errors, polling errors, and terminal job states.
+- Keep UI accessible: labels, focus states, keyboard operation, loading and error states.
+- Prefer simple local components; do not create a design system unless requested.
+- Do not add server-side media proxying or server actions that receive video bytes.

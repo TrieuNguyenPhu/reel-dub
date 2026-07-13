@@ -1,0 +1,19 @@
+---
+description: Python video worker rules
+globs:
+  - "workers/**/*.py"
+  - "workers/**/pyproject.toml"
+alwaysApply: false
+---
+
+- Target Python 3.12; use Pydantic models and typed interfaces.
+- Run FFmpeg/FFprobe with argument arrays and `shell=False`; never interpolate user input into commands.
+- Set process timeouts, check return codes, and cap captured stdout/stderr.
+- Validate actual media with FFprobe before invoking paid services.
+- Restrict files to the expected `users/{userId}/jobs/{jobId}/` prefix.
+- Each stage is idempotent and writes checkpoint metadata containing input/config hashes.
+- A retry skips a stage only when its checkpoint and artifacts validate.
+- External calls require explicit connect/read timeouts and bounded retries with jitter.
+- Handle SIGTERM by saving recoverable state; clean local temporary files in `finally`.
+- Never log transcript contents, provider secrets, signed URLs, or user media.
+- Add/update pytest tests; use mocks/fakes for network and AWS boundaries.

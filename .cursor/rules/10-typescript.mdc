@@ -1,0 +1,19 @@
+---
+description: TypeScript rules for web, API, and shared packages
+globs:
+  - "apps/**/*.ts"
+  - "apps/**/*.tsx"
+  - "packages/**/*.ts"
+  - "packages/**/*.tsx"
+alwaysApply: false
+---
+
+- Use TypeScript strict mode; avoid `any`, non-null assertions, and unsafe casts.
+- Validate untrusted data and environment variables with Zod at boundaries.
+- Keep Lambda handlers thin: parse -> authorize -> service -> map response.
+- Inject AWS clients into services/repositories; create reusable default clients outside handlers.
+- Use typed domain errors and consistent HTTP error mapping.
+- Never return internal S3 keys, AWS resource IDs, stack traces, or provider errors.
+- Prefer explicit types and small modules over generic frameworks.
+- Add or update Vitest tests for changed business behavior.
+- Use the workspace package manager and existing scripts; do not introduce another package manager.
