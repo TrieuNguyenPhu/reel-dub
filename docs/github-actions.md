@@ -28,8 +28,7 @@ Terraform apply runs **only** when `github.ref == refs/heads/main` (protected ma
 ### CloudFront invalidation
 
 Frontend assets are always built and synced to S3 on deploy. CloudFront invalidation runs
-**only when** paths under `apps/web/**`, `packages/contracts/**`, or workspace lock/manifest
-files changed.
+after every successful S3 sync so `workflow_dispatch` and env-only rebuilds stay consistent.
 
 ## Bootstrap (one-time)
 
@@ -45,7 +44,10 @@ files changed.
    ```
 
 5. Copy Terraform outputs into GitHub Environment **variables** (see below).
-6. In GitHub → Settings → Environments → **production**: add required reviewers; add the vars.
+6. In GitHub → Settings → Environments → **production**:
+   - add required reviewers
+   - restrict **Deployment branches** to `main` only (OIDC trust alone is not a branch lock)
+   - add the Environment variables listed below
 7. Protect the `main` branch (required status checks from `CI`).
 
 Do **not** store long-lived AWS access keys in GitHub Secrets.
@@ -65,6 +67,13 @@ None of these are credentials; they are resource identifiers and public SPA conf
 | `TF_STATE_KEY` | Terraform job | Object key (e.g. `reel-dub/dev/terraform.tfstate`) |
 | `TF_STATE_REGION` | Terraform job | State bucket region |
 | `TF_STATE_LOCK_TABLE` | Terraform job | DynamoDB lock table name |
+| `TF_GITHUB_REPOSITORY` | Terraform job | `owner/name` for OIDC trust (**required**; empty destroys OIDC roles) |
+| `TF_COGNITO_CALLBACK_URLS` | Terraform job | JSON list, e.g. `["https://app.example.com/"]` (**required**) |
+| `TF_COGNITO_LOGOUT_URLS` | Terraform job | JSON list of logout URLs (**required**) |
+| `TF_GITHUB_DEPLOY_ENVIRONMENT` | Terraform job | Optional; defaults to `production` |
+| `TF_STATE_BUCKET_ARN` | Terraform job | Optional state bucket ARN for IAM grants |
+| `TF_STATE_LOCK_TABLE_ARN` | Terraform job | Optional lock table ARN for IAM grants |
+| `TF_BUDGET_NOTIFICATION_EMAIL` | Terraform job | Optional budget alert email |
 | `ECR_REPOSITORY_URL` | worker image job | Output `ecr_repository_url` |
 | `FRONTEND_BUCKET_NAME` | frontend job | Output `frontend_bucket_name` |
 | `CLOUDFRONT_DISTRIBUTION_ID` | frontend job | Output `cloudfront_distribution_id` |

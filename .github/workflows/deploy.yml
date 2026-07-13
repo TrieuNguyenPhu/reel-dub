@@ -79,6 +79,23 @@ jobs:
           terraform_version: "1.9.8"
           terraform_wrapper: false
 
+      # Inject non-secret Terraform inputs from GitHub Environment vars.
+      # Without these, apply uses dangerous defaults (empty github_repository destroys OIDC roles).
+      - name: Require Terraform variables
+        env:
+          TF_VAR_github_repository: ${{ vars.TF_GITHUB_REPOSITORY }}
+          TF_VAR_cognito_callback_urls: ${{ vars.TF_COGNITO_CALLBACK_URLS }}
+          TF_VAR_cognito_logout_urls: ${{ vars.TF_COGNITO_LOGOUT_URLS }}
+        run: |
+          missing=()
+          [[ -z "${TF_VAR_github_repository:-}" ]] && missing+=(TF_GITHUB_REPOSITORY)
+          [[ -z "${TF_VAR_cognito_callback_urls:-}" ]] && missing+=(TF_COGNITO_CALLBACK_URLS)
+          [[ -z "${TF_VAR_cognito_logout_urls:-}" ]] && missing+=(TF_COGNITO_LOGOUT_URLS)
+          if ((${#missing[@]})); then
+            echo "Missing required GitHub Environment variables: ${missing[*]}"
+            exit 1
+          fi
+
       - name: Terraform init
         run: |
           terraform init -input=false \
@@ -89,9 +106,27 @@ jobs:
             -backend-config="encrypt=true"
 
       - name: Terraform plan
+        env:
+          TF_VAR_github_repository: ${{ vars.TF_GITHUB_REPOSITORY }}
+          TF_VAR_github_deploy_environment: ${{ vars.TF_GITHUB_DEPLOY_ENVIRONMENT != '' && vars.TF_GITHUB_DEPLOY_ENVIRONMENT || 'production' }}
+          TF_VAR_cognito_callback_urls: ${{ vars.TF_COGNITO_CALLBACK_URLS }}
+          TF_VAR_cognito_logout_urls: ${{ vars.TF_COGNITO_LOGOUT_URLS }}
+          TF_VAR_terraform_state_bucket_arn: ${{ vars.TF_STATE_BUCKET_ARN }}
+          TF_VAR_terraform_state_lock_table_arn: ${{ vars.TF_STATE_LOCK_TABLE_ARN }}
+          TF_VAR_budget_notification_email: ${{ vars.TF_BUDGET_NOTIFICATION_EMAIL }}
+          TF_VAR_aws_region: ${{ vars.AWS_REGION }}
         run: terraform plan -input=false -out=tfplan
 
       - name: Terraform apply
+        env:
+          TF_VAR_github_repository: ${{ vars.TF_GITHUB_REPOSITORY }}
+          TF_VAR_github_deploy_environment: ${{ vars.TF_GITHUB_DEPLOY_ENVIRONMENT != '' && vars.TF_GITHUB_DEPLOY_ENVIRONMENT || 'production' }}
+          TF_VAR_cognito_callback_urls: ${{ vars.TF_COGNITO_CALLBACK_URLS }}
+          TF_VAR_cognito_logout_urls: ${{ vars.TF_COGNITO_LOGOUT_URLS }}
+          TF_VAR_terraform_state_bucket_arn: ${{ vars.TF_STATE_BUCKET_ARN }}
+          TF_VAR_terraform_state_lock_table_arn: ${{ vars.TF_STATE_LOCK_TABLE_ARN }}
+          TF_VAR_budget_notification_email: ${{ vars.TF_BUDGET_NOTIFICATION_EMAIL }}
+          TF_VAR_aws_region: ${{ vars.AWS_REGION }}
         run: terraform apply -input=false -auto-approve tfplan
 
   worker-image:
@@ -101,6 +136,10 @@ jobs:
     timeout-minutes: 45
     environment: production
     if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      id-token: write
+      actions: write
     steps:
       - name: Checkout
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -179,8 +218,9 @@ jobs:
             --delete \
             --only-show-errors
 
+      # Always invalidate after S3 sync so workflow_dispatch / env-only rebuilds
+      # do not leave CloudFront serving stale assets.
       - name: Invalidate CloudFront
-        if: needs.changes.outputs.frontend == 'true'
         run: |
           aws cloudfront create-invalidation \
             --distribution-id "${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}" \

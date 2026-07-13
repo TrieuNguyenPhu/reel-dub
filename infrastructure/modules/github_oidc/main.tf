@@ -273,9 +273,6 @@ resource "aws_iam_role_policy" "terraform_apply" {
             "iam:ListRolePolicies",
             "iam:ListAttachedRolePolicies",
             "iam:ListInstanceProfilesForRole",
-            "iam:PassRole",
-            "iam:TagRole",
-            "iam:UntagRole",
             "iam:TagOpenIDConnectProvider",
             "iam:UntagOpenIDConnectProvider",
             "iam:CreateServiceLinkedRole",
@@ -294,6 +291,9 @@ resource "aws_iam_role_policy" "terraform_apply" {
             "iam:DeleteRolePolicy",
             "iam:AttachRolePolicy",
             "iam:DetachRolePolicy",
+            "iam:PassRole",
+            "iam:TagRole",
+            "iam:UntagRole",
           ]
           Resource = "arn:${local.partition}:iam::${local.account_id}:role/${var.name_prefix}-*"
         },
