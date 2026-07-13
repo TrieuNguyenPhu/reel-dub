@@ -1,0 +1,13 @@
+node_modules
+dist
+.next
+coverage
+pnpm-lock.yaml
+*.pyc
+__pycache__
+.venv
+.mypy_cache
+.ruff_cache
+.pytest_cache
+infrastructure/**/*.tfstate*
+infrastructure/**/.terraform
