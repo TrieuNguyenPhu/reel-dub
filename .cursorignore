@@ -1,0 +1,57 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+**/*.pem
+**/*.key
+**/*credentials*
+**/secrets.json
+**/secrets.yaml
+**/secrets.yml
+
+# Dependencies and caches
+node_modules/
+.pnpm-store/
+.venv/
+**/__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.next/
+.turbo/
+coverage/
+dist/
+build/
+
+# Terraform generated/local state
+**/.terraform/
+**/*.tfstate
+**/*.tfstate.*
+**/.terraform.lock.hcl.backup
+crash.log
+
+# Generated media and large artifacts
+samples/private/
+tmp/
+temp/
+artifacts/
+outputs/
+**/*.mp4
+**/*.mov
+**/*.mkv
+**/*.webm
+**/*.wav
+**/*.mp3
+**/*.aac
+**/*.flac
+**/*.zip
+**/*.tar
+**/*.gz
+
+# Logs and OS/editor noise
+*.log
+.DS_Store
+Thumbs.db
+
+# Preserve tiny documented fixtures only by explicit negation
+!workers/video-processor/tests/fixtures/**
