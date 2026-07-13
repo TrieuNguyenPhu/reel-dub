@@ -79,7 +79,7 @@ export interface JobSummary {
   stage?: string;
   /** Optional 0–100 progress when available. */
   progress?: number;
-  /** Present when status is FAILED. */
+  /** Present when status is a FAILED_* terminal state. */
   errorMessage?: string;
 }
 

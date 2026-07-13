@@ -19,6 +19,7 @@ dev = [
 
 [project.scripts]
 video-processor = "video_processor.cli:main"
+video-processor-batch = "video_processor.batch_worker:main"
 
 [build-system]
 requires = ["hatchling"]

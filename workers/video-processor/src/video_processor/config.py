@@ -31,3 +31,6 @@ class PipelineConfig(BaseModel):
     media: MediaToolConfig = Field(default_factory=MediaToolConfig)
     source_language: str = "en"
     target_language: str = "vi"
+    voice_id: str = "female_standard"
+    subtitle_style: str = "default"
+    rewrite_enabled: bool = False

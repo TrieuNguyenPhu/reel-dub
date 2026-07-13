@@ -51,6 +51,12 @@ class FakeDynamo:
             item["errorMessage"] = kwargs["ExpressionAttributeValues"][":error_message"]
         if ":output_object_key" in kwargs["ExpressionAttributeValues"]:
             item["outputObjectKey"] = kwargs["ExpressionAttributeValues"][":output_object_key"]
+        if ":stage" in kwargs["ExpressionAttributeValues"]:
+            item["stage"] = kwargs["ExpressionAttributeValues"][":stage"]
+        if ":progress" in kwargs["ExpressionAttributeValues"]:
+            item["progress"] = kwargs["ExpressionAttributeValues"][":progress"]
+        if ":interrupted_at" in kwargs["ExpressionAttributeValues"]:
+            item["attemptInterruptedAt"] = kwargs["ExpressionAttributeValues"][":interrupted_at"]
         self.items[job_id] = item
         return {"Attributes": item}
 

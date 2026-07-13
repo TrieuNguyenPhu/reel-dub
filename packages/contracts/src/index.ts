@@ -1,6 +1,8 @@
 export {
   JobStatus,
+  FAILED_JOB_STATUSES,
   TERMINAL_JOB_STATUSES,
+  isFailedJobStatus,
   isTerminalJobStatus,
   isValidJobStatus,
 } from "./job-status.js";

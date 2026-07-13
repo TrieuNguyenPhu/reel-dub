@@ -112,5 +112,15 @@ and never embedded in error messages. Contract tests mock AWS/HTTP clients and d
 8. Render H.264/AAC MP4 with burned subtitles
 9. Write `result.json`
 
-Local CLI still defaults to fake providers. Wire production adapters in Batch task
-bootstrapping when deploying.
+Local CLI still defaults to fake providers. Production Batch entrypoint:
+
+```bash
+uv run video-processor-batch
+```
+
+Batch container overrides: `JOB_ID`, `USER_ID`, `INPUT_BUCKET`, `INPUT_KEY`,
+`JOB_TABLE`, `TARGET_LANGUAGE`, `VOICE_ID`, `SUBTITLE_STYLE`, `REWRITE_ENABLED`.
+The worker validates the input key prefix, downloads under a randomized local
+name, transitions `QUEUED → VALIDATING → PROCESSING → COMPLETED` (or a typed
+`FAILED_*` status), uploads checkpoints under `work/`, handles SIGTERM by
+persisting interrupted state, and cleans ephemeral files in `finally`.

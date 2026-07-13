@@ -206,7 +206,16 @@ class FakeBatch implements BatchDispatcher {
 
   async submitVideoJob(input: {
     jobId: string;
+    userId: string;
     attempt: number;
+    inputBucket: string;
+    inputObjectKey: string;
+    jobTable: string;
+    sourceLanguage: string;
+    targetLanguage: string;
+    voice: string;
+    subtitleStyle: string;
+    rewriteEnabled?: boolean;
   }): Promise<BatchSubmitResult> {
     this.submissions.push({ jobId: input.jobId, attempt: input.attempt });
     return {

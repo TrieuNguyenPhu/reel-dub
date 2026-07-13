@@ -1,4 +1,8 @@
-import { JobStatus, isTerminalJobStatus } from "@reel-dub/contracts";
+import {
+  JobStatus,
+  isFailedJobStatus,
+  isTerminalJobStatus,
+} from "@reel-dub/contracts";
 import type {
   CompleteUploadResponse,
   CreateJobResponse,
@@ -109,6 +113,7 @@ export class JobService {
 
     if (
       job.status === JobStatus.QUEUED ||
+      job.status === JobStatus.VALIDATING ||
       job.status === JobStatus.PROCESSING ||
       job.status === JobStatus.COMPLETED
     ) {
@@ -136,11 +141,14 @@ export class JobService {
       jobId: job.jobId,
       userId: job.userId,
       attempt: job.attempt,
+      inputBucket: this.deps.env.MEDIA_BUCKET_NAME,
       inputObjectKey: job.inputObjectKey,
+      jobTable: this.deps.env.JOBS_TABLE_NAME,
       sourceLanguage: job.sourceLanguage,
       targetLanguage: job.targetLanguage,
       voice: job.voice,
       subtitleStyle: job.subtitleStyle,
+      rewriteEnabled: false,
     });
 
     const updatedAt = utcNowIso(this.now());
@@ -169,6 +177,7 @@ export class JobService {
         const current = await this.requireOwnedJob(jobId, auth.userId);
         if (
           current.status === JobStatus.QUEUED ||
+          current.status === JobStatus.VALIDATING ||
           current.status === JobStatus.PROCESSING ||
           current.status === JobStatus.COMPLETED
         ) {
@@ -206,7 +215,7 @@ export class JobService {
   async retryJob(auth: AuthContext, jobId: string): Promise<RetryJobResponse> {
     const job = await this.requireOwnedJob(jobId, auth.userId);
 
-    if (job.status !== JobStatus.FAILED) {
+    if (!isFailedJobStatus(job.status)) {
       throw new DomainError(
         "CONFLICT",
         "Only failed jobs can be retried",
@@ -224,18 +233,21 @@ export class JobService {
       jobId: job.jobId,
       userId: job.userId,
       attempt,
+      inputBucket: this.deps.env.MEDIA_BUCKET_NAME,
       inputObjectKey: job.inputObjectKey,
+      jobTable: this.deps.env.JOBS_TABLE_NAME,
       sourceLanguage: job.sourceLanguage,
       targetLanguage: job.targetLanguage,
       voice: job.voice,
       subtitleStyle: job.subtitleStyle,
+      rewriteEnabled: false,
     });
 
     const updatedAt = utcNowIso(this.now());
     const updated = await this.deps.jobs.transitionStatus({
       jobId: job.jobId,
       userId: auth.userId,
-      fromStatuses: [JobStatus.FAILED],
+      fromStatuses: [job.status],
       toStatus: JobStatus.QUEUED,
       updatedAt,
       patch: {
@@ -261,7 +273,10 @@ export class JobService {
   ): Promise<DeleteJobResponse> {
     const job = await this.requireOwnedJob(jobId, auth.userId);
 
-    if (job.status === JobStatus.PROCESSING) {
+    if (
+      job.status === JobStatus.VALIDATING ||
+      job.status === JobStatus.PROCESSING
+    ) {
       throw new DomainError(
         "CONFLICT",
         "Cannot delete a job that is currently processing",
@@ -289,6 +304,14 @@ export class JobService {
         JobStatus.PENDING,
         JobStatus.QUEUED,
         JobStatus.FAILED,
+        JobStatus.FAILED_VALIDATION,
+        JobStatus.FAILED_DOWNLOAD,
+        JobStatus.FAILED_TRANSCRIBE,
+        JobStatus.FAILED_TRANSLATE,
+        JobStatus.FAILED_TTS,
+        JobStatus.FAILED_RENDER,
+        JobStatus.FAILED_UPLOAD,
+        JobStatus.FAILED_INTERNAL,
       ],
       toStatus: JobStatus.CANCELLED,
       updatedAt,

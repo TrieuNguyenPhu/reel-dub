@@ -84,7 +84,9 @@ describe("AwsBatchDispatcher (AWS boundary)", () => {
       jobId: "01ARZ3NDEKTSV4RRFFQ69G5FAV",
       userId: "user-1",
       attempt: 1,
+      inputBucket: "media-bucket",
       inputObjectKey: "users/user-1/jobs/01ARZ3NDEKTSV4RRFFQ69G5FAV/input/a.mp4",
+      jobTable: "jobs",
       sourceLanguage: "en",
       targetLanguage: "vi",
       voice: "female_standard",
@@ -101,6 +103,16 @@ describe("AwsBatchDispatcher (AWS boundary)", () => {
       expect.arrayContaining([
         { name: "JOB_ID", value: "01ARZ3NDEKTSV4RRFFQ69G5FAV" },
         { name: "USER_ID", value: "user-1" },
+        { name: "INPUT_BUCKET", value: "media-bucket" },
+        {
+          name: "INPUT_KEY",
+          value: "users/user-1/jobs/01ARZ3NDEKTSV4RRFFQ69G5FAV/input/a.mp4",
+        },
+        { name: "JOB_TABLE", value: "jobs" },
+        { name: "TARGET_LANGUAGE", value: "vi" },
+        { name: "VOICE_ID", value: "female_standard" },
+        { name: "SUBTITLE_STYLE", value: "default" },
+        { name: "REWRITE_ENABLED", value: "false" },
       ]),
     );
   });

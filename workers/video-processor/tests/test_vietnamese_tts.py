@@ -51,6 +51,7 @@ def _config() -> VietnameseTtsConfig:
         base_url="https://tts.example.local",
         synthesize_path="/v1/synthesize",
         secret_name="vi-tts-api-key",
+        allowed_hosts=frozenset({"tts.example.local"}),
         connect_timeout_seconds=1.5,
         read_timeout_seconds=7.0,
         retry=RetryConfig(max_attempts=3, base_seconds=0.01, max_seconds=0.02),
@@ -154,3 +155,25 @@ def test_tts_retries_server_errors(tmp_path: Path) -> None:
     )
     assert out.exists()
     assert len(http.requests) == 2
+
+
+def test_tts_rejects_host_outside_allowlist(tmp_path: Path) -> None:
+    config = VietnameseTtsConfig(
+        base_url="https://evil.example",
+        synthesize_path="/v1/synthesize",
+        secret_name="vi-tts-api-key",
+        allowed_hosts=frozenset({"tts.example.local"}),
+        retry=RetryConfig(max_attempts=1, base_seconds=0.01, max_seconds=0.02),
+    )
+    provider = VietnameseTtsProvider(
+        config=config,
+        secret_loader=StaticSecretLoader({"vi-tts-api-key": "secret"}),
+        http_client=FakeHttp(),
+    )
+    with pytest.raises(ProviderError, match="allowlist"):
+        provider.synthesize_segment(
+            "text",
+            language="vi",
+            output_path=tmp_path / "x.wav",
+            duration_ms=100,
+        )

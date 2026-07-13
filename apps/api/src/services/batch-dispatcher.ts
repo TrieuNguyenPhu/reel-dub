@@ -9,11 +9,14 @@ export interface BatchSubmitInput {
   jobId: string;
   userId: string;
   attempt: number;
+  inputBucket: string;
   inputObjectKey: string;
+  jobTable: string;
   sourceLanguage: string;
   targetLanguage: string;
   voice: string;
   subtitleStyle: string;
+  rewriteEnabled?: boolean;
 }
 
 export interface BatchSubmitResult {
@@ -50,11 +53,19 @@ export class AwsBatchDispatcher implements BatchDispatcher {
           environment: [
             { name: "JOB_ID", value: input.jobId },
             { name: "USER_ID", value: input.userId },
-            { name: "INPUT_OBJECT_KEY", value: input.inputObjectKey },
-            { name: "SOURCE_LANGUAGE", value: input.sourceLanguage },
+            { name: "INPUT_BUCKET", value: input.inputBucket },
+            { name: "INPUT_KEY", value: input.inputObjectKey },
+            { name: "JOB_TABLE", value: input.jobTable },
             { name: "TARGET_LANGUAGE", value: input.targetLanguage },
             { name: "VOICE_ID", value: input.voice },
             { name: "SUBTITLE_STYLE", value: input.subtitleStyle },
+            {
+              name: "REWRITE_ENABLED",
+              value: input.rewriteEnabled === true ? "true" : "false",
+            },
+            // Source language is also on the DynamoDB job record; included so
+            // operators can inspect Batch overrides without reading the table.
+            { name: "SOURCE_LANGUAGE", value: input.sourceLanguage },
             { name: "ATTEMPT", value: String(input.attempt) },
           ],
         },

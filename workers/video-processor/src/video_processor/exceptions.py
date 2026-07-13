@@ -33,3 +33,11 @@ class RepositoryError(VideoProcessorError):
 
 class PipelineError(VideoProcessorError):
     """Pipeline orchestration failure."""
+
+
+class JobInterrupted(VideoProcessorError):
+    """Worker received SIGTERM / Spot interruption and saved recoverable state."""
+
+
+class ConfigurationError(VideoProcessorError):
+    """Invalid Batch environment or worker configuration."""

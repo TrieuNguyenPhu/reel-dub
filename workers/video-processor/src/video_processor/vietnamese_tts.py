@@ -10,9 +10,10 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from video_processor.aws_config import VietnameseTtsConfig
-from video_processor.exceptions import ProviderError
+from video_processor.exceptions import ProviderError, ValidationError
 from video_processor.retry import retry_call
 from video_processor.secrets import SecretLoader
+from video_processor.security import assert_host_allowed
 
 
 class HttpClient(Protocol):
@@ -91,6 +92,11 @@ class VietnameseTtsProvider:
 
         if _looks_like_presigned_url(text):
             raise ProviderError("TTS provider refuses S3 presigned URLs; pass plain text only")
+
+        try:
+            assert_host_allowed(self._config.base_url, self._config.allowed_hosts)
+        except ValidationError as exc:
+            raise ProviderError(str(exc)) from exc
 
         secret = self._load_secret()
         url = f"{self._config.base_url}{self._config.synthesize_path}"

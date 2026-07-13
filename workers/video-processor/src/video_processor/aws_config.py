@@ -147,6 +147,7 @@ class VietnameseTtsConfig(BaseModel):
     auth_scheme: str = "Bearer"
     audio_format: str = "wav"
     voice: str = "default"
+    allowed_hosts: frozenset[str] = Field(default_factory=frozenset)
     connect_timeout_seconds: float = Field(default=3.0, gt=0)
     read_timeout_seconds: float = Field(default=60.0, gt=0)
     retry: RetryConfig = Field(default_factory=RetryConfig)
@@ -154,6 +155,8 @@ class VietnameseTtsConfig(BaseModel):
     @classmethod
     def from_env(cls) -> VietnameseTtsConfig:
         timeouts = HttpTimeoutConfig.from_env("VI_TTS")
+        allowed_raw = os.environ.get("VI_TTS_ALLOWED_HOSTS", "")
+        allowed = frozenset(part.strip().lower() for part in allowed_raw.split(",") if part.strip())
         return cls(
             base_url=_env("VI_TTS_BASE_URL").rstrip("/"),
             synthesize_path=os.environ.get("VI_TTS_SYNTHESIZE_PATH", "/v1/synthesize"),
@@ -162,6 +165,7 @@ class VietnameseTtsConfig(BaseModel):
             auth_scheme=os.environ.get("VI_TTS_AUTH_SCHEME", "Bearer"),
             audio_format=os.environ.get("VI_TTS_AUDIO_FORMAT", "wav"),
             voice=os.environ.get("VI_TTS_VOICE", "default"),
+            allowed_hosts=allowed,
             connect_timeout_seconds=timeouts.connect_timeout_seconds,
             read_timeout_seconds=timeouts.read_timeout_seconds,
             retry=RetryConfig.from_env("VI_TTS_RETRY"),
