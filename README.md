@@ -102,6 +102,13 @@ uv run pytest
 - CloudWatch log groups with finite retention
 - No NAT Gateway; no EKS, RDS, ALB, EFS, OpenSearch, or MediaConvert
 
+## CI/CD
+
+GitHub Actions runs PR checks (pnpm, uv, Terraform validate, worker Docker build) and deploys
+from protected `main` via AWS OIDC (no long-lived AWS keys). See
+[docs/github-actions.md](docs/github-actions.md) for Environment variables, secrets policy, and
+bootstrap steps.
+
 ## Non-goals (MVP)
 
 NAT Gateway, EKS, RDS, ALB, EFS, OpenSearch, MediaConvert, GPU, lip-sync, voice cloning,

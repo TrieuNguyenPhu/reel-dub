@@ -1,0 +1,14 @@
+# Remote Terraform state for environments/dev (no secrets).
+# Copy to backend.hcl (gitignored via *.tfvars pattern is separate — do not commit real backend.hcl
+# if it embeds account-specific names you prefer to keep private; usually bucket names are fine).
+#
+#   cp backend.hcl.example backend.hcl
+#   terraform init -backend-config=backend.hcl
+#
+# Create the bucket + optional DynamoDB lock table once with admin credentials before first init.
+
+bucket         = "YOUR_TF_STATE_BUCKET"
+key            = "reel-dub/dev/terraform.tfstate"
+region         = "us-east-1"
+dynamodb_table = "YOUR_TF_STATE_LOCK_TABLE"
+encrypt        = true

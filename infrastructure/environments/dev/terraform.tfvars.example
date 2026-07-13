@@ -18,3 +18,9 @@ dynamodb_point_in_time_recovery = false
 ecr_retain_image_count          = 10
 budget_limit_usd                = 50
 # budget_notification_email     = ""
+
+# Enable GitHub Actions OIDC deploy roles (owner/name). Leave empty to skip.
+# github_repository         = "YOUR_ORG/reel-dub"
+# github_deploy_environment = "production"
+# terraform_state_bucket_arn     = "arn:aws:s3:::YOUR_TF_STATE_BUCKET"
+# terraform_state_lock_table_arn = "arn:aws:dynamodb:us-east-1:123456789012:table/YOUR_TF_STATE_LOCK_TABLE"

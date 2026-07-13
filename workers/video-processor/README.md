@@ -100,6 +100,11 @@ Regions, timeouts, and retry bounds are configured via environment variables
 and never embedded in error messages. Contract tests mock AWS/HTTP clients and do
 **not** call real AWS.
 
+## Container image
+
+CI builds `workers/video-processor/Dockerfile` (Python 3.12 + FFmpeg via uv). The deploy
+workflow pushes tagged images to ECR. See [docs/github-actions.md](../../docs/github-actions.md).
+
 ## Pipeline stages
 
 1. Validate container / streams / duration / resolution / file size (FFprobe)

@@ -214,3 +214,37 @@ variable "budget_notification_email" {
     error_message = "budget_notification_email must be empty or a valid email."
   }
 }
+
+variable "github_repository" {
+  type        = string
+  description = "GitHub repository (owner/name) for Actions OIDC trust. Empty disables the github_oidc module."
+  default     = ""
+
+  validation {
+    condition     = var.github_repository == "" || can(regex("^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$", var.github_repository))
+    error_message = "github_repository must be empty or owner/name."
+  }
+}
+
+variable "github_deploy_environment" {
+  type        = string
+  description = "GitHub Environment name required on OIDC assume-role (use required reviewers for production)."
+  default     = "production"
+
+  validation {
+    condition     = can(regex("^[A-Za-z0-9_-]+$", var.github_deploy_environment))
+    error_message = "github_deploy_environment must be alphanumeric, underscore, or hyphen."
+  }
+}
+
+variable "terraform_state_bucket_arn" {
+  type        = string
+  description = "ARN of the remote Terraform state bucket granted to the GitHub terraform role. Empty skips those grants."
+  default     = ""
+}
+
+variable "terraform_state_lock_table_arn" {
+  type        = string
+  description = "ARN of the DynamoDB state lock table granted to the GitHub terraform role. Empty skips those grants."
+  default     = ""
+}

@@ -115,3 +115,18 @@ output "s3_prefixes" {
     output = module.storage.output_prefix
   }
 }
+
+output "github_actions_ecr_push_role_arn" {
+  value       = try(module.github_oidc[0].ecr_push_role_arn, null)
+  description = "GitHub Actions OIDC role ARN for ECR image push (null when github_repository is empty)."
+}
+
+output "github_actions_frontend_deploy_role_arn" {
+  value       = try(module.github_oidc[0].frontend_deploy_role_arn, null)
+  description = "GitHub Actions OIDC role ARN for frontend deploy (null when github_repository is empty)."
+}
+
+output "github_actions_terraform_apply_role_arn" {
+  value       = try(module.github_oidc[0].terraform_apply_role_arn, null)
+  description = "GitHub Actions OIDC role ARN for terraform apply (null when github_repository is empty)."
+}

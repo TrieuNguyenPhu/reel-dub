@@ -12,8 +12,9 @@ terraform {
     }
   }
 
-  # Local backend by default. Configure remote state separately with no secrets in VCS.
-  # backend "s3" {}
+  # Partial S3 backend. Pass bucket/key/region via -backend-config (see backend.hcl.example).
+  # CI and shared applies must use remote state; never commit state or secrets.
+  backend "s3" {}
 }
 
 provider "aws" {
@@ -144,4 +145,19 @@ module "api" {
   log_group_name              = module.monitoring.api_log_group_name
   log_retention_days          = var.log_retention_days
   tags                        = local.common_tags
+}
+
+module "github_oidc" {
+  count  = var.github_repository == "" ? 0 : 1
+  source = "../../modules/github_oidc"
+
+  name_prefix                    = local.name_prefix
+  github_repository              = var.github_repository
+  github_deploy_environment      = var.github_deploy_environment
+  ecr_repository_arn             = module.ecr.repository_arn
+  frontend_bucket_arn            = module.storage.frontend_bucket_arn
+  cloudfront_distribution_arn    = module.storage.cloudfront_distribution_arn
+  terraform_state_bucket_arn     = var.terraform_state_bucket_arn
+  terraform_state_lock_table_arn = var.terraform_state_lock_table_arn
+  tags                           = local.common_tags
 }
